@@ -1,0 +1,13 @@
+<% for (const texto of mensagens.sucesso) { %>
+  <p class="aviso aviso-sucesso" role="status"><%= texto %></p>
+<% } %>
+<% for (const texto of mensagens.erro) { %>
+  <p class="aviso aviso-erro" role="alert"><%= texto %></p>
+<% } %>
+<% if (typeof erros !== 'undefined' && erros.length) { %>
+  <div class="aviso aviso-erro" role="alert">
+    <ul>
+      <% for (const erro of erros) { %><li><%= erro %></li><% } %>
+    </ul>
+  </div>
+<% } %>

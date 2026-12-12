@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+<main id="conteudo" class="limite pagina pagina-estreita">
+  <section class="cartao">
+    <h1><%= titulo %></h1>
+    <%- include('../partials/mensagens') %>
+    <% if (!contas.length) { %>
+      <p class="aviso aviso-erro">Você precisa de pelo menos uma conta ativa. <a href="/contas">Criar conta</a>.</p>
+    <% } %>
+    <form class="formulario" action="<%= acao %>" method="post">
+      <%- include('../partials/csrf') %>
+      <fieldset class="campo">
+        <legend>Tipo</legend>
+        <div class="opcoes-tipo">
+          <% for (const [valor, rotulo] of Object.entries(tiposLancamento)) { %>
+            <label class="opcao"><input type="radio" name="tipo" value="<%= valor %>" <% if (transacao.tipo === valor) { %>checked<% } %> required> <%= rotulo %></label>
+          <% } %>
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="descricao">Descrição</label>
+        <input id="descricao" name="descricao" value="<%= transacao.descricao || '' %>" minlength="2" maxlength="120" required>
+      </div>
+      <div class="linha-campos">
+        <div class="campo">
+          <label for="valor">Valor (R$)</label>
+          <input id="valor" name="valor" inputmode="decimal" value="<%= formatar.valorCampo(transacao.valor) %>" placeholder="0,00" pattern="[0-9.,]+" required>
+        </div>
+        <div class="campo">
+          <label for="dataTransacao">Data</label>
+          <input id="dataTransacao" name="dataTransacao" type="date" value="<%= transacao.dataTransacao || '' %>" required>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="categoriaId">Categoria</label>
+        <!-- O comum.js esconde as categorias do tipo que não está marcado. -->
+        <select id="categoriaId" name="categoriaId" required data-filtrar-por-tipo>
+          <option value="">Escolha…</option>
+          <% for (const c of categorias) { %>
+            <option value="<%= c.id %>" data-tipo="<%= c.tipo %>" <% if (Number(transacao.categoriaId) === c.id) { %>selected<% } %>><%= c.nome %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="contaId">Conta</label>
+        <select id="contaId" name="contaId" required>
+          <% for (const c of contas) { %>
+            <option value="<%= c.id %>" <% if (Number(transacao.contaId) === c.id) { %>selected<% } %>><%= c.nome %></option>
+          <% } %>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="observacao">Observação (opcional)</label>
+        <textarea id="observacao" name="observacao" maxlength="255" rows="2"><%= transacao.observacao || '' %></textarea>
+      </div>
+      <div class="acoes">
+        <button class="botao botao-primario" type="submit">Salvar</button>
+        <a class="botao" href="/transacoes">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</main>
+<%- include('../partials/footer') %>

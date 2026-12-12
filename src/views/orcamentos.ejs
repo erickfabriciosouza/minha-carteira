@@ -1,0 +1,82 @@
+<%- include('partials/head') %>
+<main id="conteudo" class="limite pagina">
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Orçamentos</h1>
+      <p class="texto-secundario"><%= formatar.nomeMes(mes) %> de <%= ano %></p>
+    </div>
+    <form class="filtro-periodo" method="get" action="/orcamentos">
+      <label class="visualmente-oculto" for="mes">Mês</label>
+      <select id="mes" name="mes">
+        <% for (let m = 1; m <= 12; m += 1) { %>
+          <option value="<%= m %>" <% if (m === mes) { %>selected<% } %>><%= formatar.nomeMes(m) %></option>
+        <% } %>
+      </select>
+      <label class="visualmente-oculto" for="ano">Ano</label>
+      <input id="ano" name="ano" type="number" min="2000" max="2100" value="<%= ano %>">
+      <button type="submit" class="botao botao-pequeno">Ver</button>
+    </form>
+  </div>
+  <%- include('partials/mensagens') %>
+
+  <div class="grade-dupla">
+    <section class="cartao">
+      <h2>Definir limite</h2>
+      <form class="formulario" action="/orcamentos" method="post">
+        <%- include('partials/csrf') %>
+        <input type="hidden" name="ano" value="<%= ano %>">
+        <input type="hidden" name="mes" value="<%= mes %>">
+        <div class="campo">
+          <label for="categoriaId">Categoria de despesa</label>
+          <select id="categoriaId" name="categoriaId" required>
+            <% for (const c of categorias) { %><option value="<%= c.id %>"><%= c.nome %></option><% } %>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="valorLimite">Limite no mês (R$)</label>
+          <input id="valorLimite" name="valorLimite" inputmode="decimal" placeholder="0,00" required>
+          <small>Se a categoria já tiver limite neste mês, ele é substituído.</small>
+        </div>
+        <button class="botao botao-primario" type="submit">Salvar limite</button>
+      </form>
+      <form action="/orcamentos/copiar" method="post" class="form-secundario">
+        <%- include('partials/csrf') %>
+        <input type="hidden" name="ano" value="<%= ano %>">
+        <input type="hidden" name="mes" value="<%= mes %>">
+        <button class="botao" type="submit">Copiar limites do mês anterior</button>
+      </form>
+    </section>
+
+    <section class="cartao">
+      <h2>Acompanhamento</h2>
+      <% if (!orcamentos.length) { %>
+        <p class="vazio">Nenhum orçamento definido para este mês.</p>
+      <% } else { %>
+        <p class="resumo-filtro">
+          <span>Orçado: <strong><%= formatar.moeda(totais.limite) %></strong></span>
+          <span>Realizado: <strong><%= formatar.moeda(totais.realizado) %></strong></span>
+        </p>
+        <ul class="lista-orcamentos">
+          <% const rotulos = { ok: 'Dentro do limite', atencao: 'Atenção: acima de 80%', estourado: 'Limite estourado' }; %>
+          <% for (const o of orcamentos) { %>
+            <li>
+              <div class="orcamento-topo">
+                <span><span class="bolinha" data-cor="<%= o.cor %>"></span><strong><%= o.categoria %></strong></span>
+                <span><%= formatar.moeda(o.realizado) %> de <%= formatar.moeda(o.valor_limite) %></span>
+              </div>
+              <meter min="0" max="<%= o.valor_limite %>" low="<%= o.valor_limite * 0.8 %>" high="<%= o.valor_limite * 0.99 %>" optimum="0" value="<%= Math.min(o.realizado, o.valor_limite) %>"><%= o.percentual %>%</meter>
+              <div class="orcamento-rodape">
+                <span class="selo selo-<%= o.situacao %>"><%= rotulos[o.situacao] %> · <%= o.percentual %>%</span>
+                <form action="/orcamentos/<%= o.id %>/excluir" method="post" data-confirmar="Excluir o orçamento de <%= o.categoria %>?">
+                  <%- include('partials/csrf') %>
+                  <button type="submit" class="botao-link texto-perigo">Excluir</button>
+                </form>
+              </div>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<main id="conteudo" class="limite pagina pagina-estreita">
+  <section class="cartao">
+    <h1>Entrar</h1>
+    <%- include('partials/mensagens') %>
+    <form class="formulario" action="/login" method="post">
+      <%- include('partials/csrf') %>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" value="<%= email %>" maxlength="120" required>
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="72" required>
+      </div>
+      <button class="botao botao-primario" type="submit">Entrar</button>
+    </form>
+    <p class="texto-secundario">Ainda não tem conta? <a href="/cadastro">Cadastre-se</a>.</p>
+  </section>
+</main>
+<%- include('partials/footer') %>

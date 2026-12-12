@@ -1,0 +1,108 @@
+<%- include('partials/head') %>
+<main id="conteudo" class="limite pagina">
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="texto-secundario" id="periodo-texto"><%= formatar.nomeMes(mes) %> de <%= ano %></p>
+    </div>
+    <!-- Filtro de período: funciona sem JavaScript (GET normal) e, com JS,
+         atualiza só os dados pelo /api/dashboard sem recarregar a página. -->
+    <form class="filtro-periodo" id="filtro-periodo" method="get" action="/dashboard">
+      <button type="button" class="botao botao-pequeno" data-navegar="-1" aria-label="Mês anterior">‹</button>
+      <label class="visualmente-oculto" for="mes">Mês</label>
+      <select id="mes" name="mes">
+        <% for (let m = 1; m <= 12; m += 1) { %>
+          <option value="<%= m %>" <% if (m === mes) { %>selected<% } %>><%= formatar.nomeMes(m) %></option>
+        <% } %>
+      </select>
+      <label class="visualmente-oculto" for="ano">Ano</label>
+      <input id="ano" name="ano" type="number" min="2000" max="2100" value="<%= ano %>">
+      <button type="button" class="botao botao-pequeno" data-navegar="1" aria-label="Próximo mês">›</button>
+      <button type="submit" class="botao botao-pequeno sem-js">Ver</button>
+    </form>
+  </div>
+
+  <%- include('partials/mensagens') %>
+  <p id="estado-dashboard" class="aviso" role="status" hidden></p>
+
+  <div id="area-dashboard">
+    <!-- KPIs -->
+    <section class="grade-kpis" aria-label="Indicadores do mês">
+      <article class="kpi">
+        <h2>Receitas</h2>
+        <p class="kpi-valor" id="kpi-receitas">—</p>
+      </article>
+      <article class="kpi">
+        <h2>Despesas</h2>
+        <p class="kpi-valor" id="kpi-despesas">—</p>
+        <p class="kpi-detalhe" id="kpi-variacao"></p>
+      </article>
+      <article class="kpi">
+        <h2>Resultado do mês</h2>
+        <p class="kpi-valor" id="kpi-saldo">—</p>
+        <p class="kpi-detalhe" id="kpi-poupanca"></p>
+      </article>
+      <article class="kpi">
+        <h2>Saldo em contas</h2>
+        <p class="kpi-valor" id="kpi-contas">—</p>
+        <p class="kpi-detalhe" id="kpi-lancamentos"></p>
+      </article>
+    </section>
+
+    <div class="grade-graficos">
+      <section class="cartao cartao-largo">
+        <h2>Evolução dos últimos 12 meses</h2>
+        <p class="texto-secundario">Barras: receitas e despesas de cada mês. Linha: saldo acumulado no período.</p>
+        <ul class="legenda" aria-hidden="true">
+          <li><span class="legenda-cor cor-receita"></span>Receitas</li>
+          <li><span class="legenda-cor cor-despesa"></span>Despesas</li>
+          <li><span class="legenda-cor legenda-linha cor-acumulado"></span>Saldo acumulado</li>
+        </ul>
+        <div class="area-grafico"><canvas id="grafico-evolucao" role="img" aria-label="Gráfico de receitas, despesas e saldo acumulado por mês"></canvas></div>
+        <details>
+          <summary>Ver os dados em tabela</summary>
+          <div class="tabela-rolagem">
+            <table class="tabela">
+              <thead><tr><th scope="col">Mês</th><th scope="col">Receitas</th><th scope="col">Despesas</th><th scope="col">Saldo</th><th scope="col">Acumulado</th><th scope="col">Var. despesas</th></tr></thead>
+              <tbody id="tabela-evolucao"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="cartao">
+        <h2>Despesas por categoria</h2>
+        <p class="texto-secundario">Ranking do mês e participação no total.</p>
+        <div class="area-grafico area-grafico-baixa"><canvas id="grafico-categorias" role="img" aria-label="Gráfico de despesas por categoria no mês"></canvas></div>
+        <p class="vazio" id="vazio-categorias" hidden>Nenhuma despesa neste mês.</p>
+        <ol class="lista-ranking" id="lista-categorias"></ol>
+      </section>
+
+      <section class="cartao">
+        <h2>Orçado x realizado</h2>
+        <p class="texto-secundario">Alerta a partir de 80% do limite.</p>
+        <ul class="lista-orcamentos" id="lista-orcamentos"></ul>
+        <p class="vazio" id="vazio-orcamentos" hidden>Nenhum orçamento para este mês. <a href="/orcamentos">Criar orçamento</a></p>
+      </section>
+
+      <section class="cartao">
+        <h2>Maiores despesas do mês</h2>
+        <table class="tabela">
+          <thead><tr><th scope="col">Descrição</th><th scope="col">Data</th><th scope="col" class="numero">Valor</th></tr></thead>
+          <tbody id="tabela-maiores"></tbody>
+        </table>
+      </section>
+
+      <section class="cartao">
+        <h2>Saldo por conta</h2>
+        <table class="tabela">
+          <thead><tr><th scope="col">Conta</th><th scope="col" class="numero">Saldo atual</th></tr></thead>
+          <tbody id="tabela-contas"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="/bibliotecas/chart.js" defer></script>
+<script src="/js/dashboard.js" defer></script>
+<%- include('partials/footer') %>

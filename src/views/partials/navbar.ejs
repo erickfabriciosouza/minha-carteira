@@ -1,0 +1,27 @@
+<header class="barra">
+  <div class="limite barra-interna">
+    <a class="marca" href="<%= usuario ? '/dashboard' : '/' %>">
+      <img src="/img/icone.svg" alt="" width="28" height="28">
+      <span>Minha <strong>Carteira</strong></span>
+    </a>
+    <% if (usuario) { %>
+      <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" class="menu-links" aria-label="Navegação principal">
+        <% const links = [['/dashboard', 'Dashboard'], ['/transacoes', 'Lançamentos'], ['/contas', 'Contas'], ['/categorias', 'Categorias'], ['/orcamentos', 'Orçamentos'], ['/relatorios', 'Relatórios']]; %>
+        <% for (const [href, rotulo] of links) { %>
+          <a href="<%= href %>" <% if (caminhoAtual.startsWith(href)) { %>aria-current="page"<% } %>><%= rotulo %></a>
+        <% } %>
+        <a href="/perfil" class="menu-perfil" <% if (caminhoAtual === '/perfil') { %>aria-current="page"<% } %>><%= usuario.nome.split(' ')[0] %></a>
+        <form action="/sair" method="post" class="form-sair">
+          <%- include('csrf') %>
+          <button type="submit" class="botao-link">Sair</button>
+        </form>
+      </nav>
+    <% } else { %>
+      <nav class="menu-links menu-visitante" aria-label="Acesso">
+        <a href="/login">Entrar</a>
+        <a href="/cadastro" class="botao botao-primario botao-pequeno">Criar conta</a>
+      </nav>
+    <% } %>
+  </div>
+</header>

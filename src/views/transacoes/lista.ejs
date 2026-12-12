@@ -1,0 +1,113 @@
+<%- include('../partials/head') %>
+<main id="conteudo" class="limite pagina">
+  <div class="cabecalho-pagina">
+    <h1>Lançamentos</h1>
+    <div class="acoes">
+      <a class="botao" href="/transacoes/nova?tipo=receita">+ Receita</a>
+      <a class="botao botao-primario" href="/transacoes/nova?tipo=despesa">+ Despesa</a>
+    </div>
+  </div>
+  <%- include('../partials/mensagens') %>
+
+  <form class="cartao filtros" method="get" action="/transacoes">
+    <div class="campo">
+      <label for="inicio">De</label>
+      <input id="inicio" name="inicio" type="date" value="<%= filtros.inicio %>">
+    </div>
+    <div class="campo">
+      <label for="fim">Até</label>
+      <input id="fim" name="fim" type="date" value="<%= filtros.fim %>">
+    </div>
+    <div class="campo">
+      <label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo">
+        <option value="">Todos</option>
+        <% for (const [valor, rotulo] of Object.entries(tiposLancamento)) { %>
+          <option value="<%= valor %>" <% if (filtros.tipo === valor) { %>selected<% } %>><%= rotulo %></option>
+        <% } %>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="categoria">Categoria</label>
+      <select id="categoria" name="categoria">
+        <option value="">Todas</option>
+        <% for (const c of categorias) { %>
+          <option value="<%= c.id %>" <% if (filtros.categoria === c.id) { %>selected<% } %>><%= c.nome %> (<%= c.tipo %>)</option>
+        <% } %>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="conta">Conta</label>
+      <select id="conta" name="conta">
+        <option value="">Todas</option>
+        <% for (const c of contas) { %>
+          <option value="<%= c.id %>" <% if (filtros.conta === c.id) { %>selected<% } %>><%= c.nome %></option>
+        <% } %>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="busca">Descrição</label>
+      <input id="busca" name="busca" value="<%= filtros.busca %>" maxlength="60" placeholder="ex.: mercado">
+    </div>
+    <div class="filtros-acoes">
+      <button class="botao botao-primario" type="submit">Filtrar</button>
+      <a class="botao" href="/transacoes">Limpar</a>
+    </div>
+  </form>
+
+  <section class="resumo-filtro" aria-label="Totais dos filtros">
+    <span>Receitas: <strong class="texto-receita"><%= formatar.moeda(totais.receita) %></strong></span>
+    <span>Despesas: <strong class="texto-despesa"><%= formatar.moeda(totais.despesa) %></strong></span>
+    <span>Resultado: <strong><%= formatar.moeda(totais.receita - totais.despesa) %></strong></span>
+    <span class="texto-secundario"><%= paginacao.total %> lançamento(s)</span>
+  </section>
+
+  <% if (!transacoes.length) { %>
+    <p class="cartao vazio">Nenhum lançamento encontrado. <a href="/transacoes/nova">Registrar o primeiro</a>.</p>
+  <% } else { %>
+    <div class="tabela-rolagem cartao">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Conta</th>
+            <th scope="col" class="numero">Valor</th>
+            <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const t of transacoes) { %>
+            <tr>
+              <td><%= formatar.data(t.dataTransacao) %></td>
+              <td><%= t.descricao %><% if (t.observacao) { %><br><small class="texto-secundario"><%= t.observacao %></small><% } %></td>
+              <td><span class="bolinha" data-cor="<%= t.categoria.cor %>"></span><%= t.categoria.nome %></td>
+              <td><%= t.conta.nome %></td>
+              <td class="numero <%= t.tipo === 'receita' ? 'texto-receita' : 'texto-despesa' %>">
+                <%= t.tipo === 'receita' ? '+' : '−' %> <%= formatar.moeda(t.valor) %>
+              </td>
+              <td class="acoes-linha">
+                <a href="/transacoes/<%= t.id %>/editar">Editar</a>
+                <form action="/transacoes/<%= t.id %>/excluir" method="post" data-confirmar="Excluir o lançamento &quot;<%= t.descricao %>&quot;?">
+                  <%- include('../partials/csrf') %>
+                  <button type="submit" class="botao-link texto-perigo">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (paginacao.totalPaginas > 1) { %>
+      <nav class="paginacao" aria-label="Paginação">
+        <% const base = '/transacoes?' + (paginacao.parametros ? paginacao.parametros + '&' : ''); %>
+        <% if (paginacao.pagina > 1) { %><a class="botao botao-pequeno" href="<%= base %>pagina=<%= paginacao.pagina - 1 %>">Anterior</a><% } %>
+        <span>Página <%= paginacao.pagina %> de <%= paginacao.totalPaginas %></span>
+        <% if (paginacao.pagina < paginacao.totalPaginas) { %><a class="botao botao-pequeno" href="<%= base %>pagina=<%= paginacao.pagina + 1 %>">Próxima</a><% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

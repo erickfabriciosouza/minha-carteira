@@ -1,0 +1,4 @@
+data;descricao;valor;tipo;categoria;conta
+05/12/2026;Salário de dezembro;3.500,00;receita;Salário;Carteira
+06/12/2026;Supermercado;287,45;despesa;Mercado;Carteira
+08/12/2026;Uber para o trabalho;23,90;despesa;Transporte;Carteira

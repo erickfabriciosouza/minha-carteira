@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<main id="conteudo" class="limite pagina">
+  <div class="cabecalho-pagina"><h1>Relatórios</h1></div>
+  <%- include('partials/mensagens') %>
+
+  <div class="grade-dupla">
+    <section class="cartao">
+      <h2>Exportar lançamentos (CSV)</h2>
+      <p class="texto-secundario">Arquivo separado por ponto e vírgula, pronto para Excel, Google Planilhas ou Power BI.</p>
+      <form class="formulario" method="get" action="/relatorios/exportar">
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="inicio">De</label>
+            <input id="inicio" name="inicio" type="date">
+          </div>
+          <div class="campo">
+            <label for="fim">Até</label>
+            <input id="fim" name="fim" type="date">
+          </div>
+        </div>
+        <button class="botao botao-primario" type="submit">Baixar CSV</button>
+      </form>
+    </section>
+
+    <section class="cartao">
+      <h2>Importar lançamentos (CSV)</h2>
+      <p class="texto-secundario">
+        Cabeçalho obrigatório: <code><%= colunas.join(';') %></code>.
+        Data em DD/MM/AAAA, valor como 1.234,56 e tipo receita ou despesa.
+        Categoria e conta precisam existir. Se uma linha tiver erro, nada é importado.
+      </p>
+      <% if (errosImportacao.length) { %>
+        <div class="aviso aviso-erro" role="alert">
+          <strong>Nenhum lançamento foi importado. Corrija o arquivo:</strong>
+          <ul><% for (const erro of errosImportacao) { %><li><%= erro %></li><% } %></ul>
+        </div>
+      <% } %>
+      <form class="formulario" method="post" action="/relatorios/importar" enctype="multipart/form-data">
+        <%- include('partials/csrf') %>
+        <div class="campo">
+          <label for="arquivo">Arquivo .csv (até 200 KB)</label>
+          <input id="arquivo" name="arquivo" type="file" accept=".csv,text/csv" required>
+        </div>
+        <button class="botao botao-primario" type="submit">Importar</button>
+      </form>
+      <p><a href="/modelo-importacao.csv" download>Baixar arquivo de exemplo</a></p>
+    </section>
+  </div>
+
+  <section class="cartao">
+    <h2>Histórico de alterações (auditoria)</h2>
+    <p class="texto-secundario">Registrado automaticamente por triggers do MySQL a cada inclusão, edição ou exclusão.</p>
+    <% if (!auditoria.length) { %>
+      <p class="vazio">Nenhuma alteração registrada.</p>
+    <% } else { %>
+      <div class="tabela-rolagem">
+        <table class="tabela">
+          <thead><tr><th scope="col">Quando</th><th scope="col">Operação</th><th scope="col">Lançamento</th><th scope="col" class="numero">Antes</th><th scope="col" class="numero">Depois</th></tr></thead>
+          <tbody>
+            <% const nomes = { INSERT: 'Inclusão', UPDATE: 'Edição', DELETE: 'Exclusão' }; %>
+            <% for (const a of auditoria) { %>
+              <tr>
+                <td><%= formatar.dataHora(a.registrado_em) %></td>
+                <td><span class="selo selo-<%= a.operacao.toLowerCase() %>"><%= nomes[a.operacao] %></span></td>
+                <td>#<%= a.transacao_id %> · <%= a.descricao_nova || a.descricao_anterior %></td>
+                <td class="numero"><%= a.valor_anterior === null ? '—' : formatar.moeda(a.valor_anterior) %></td>
+                <td class="numero"><%= a.valor_novo === null ? '—' : formatar.moeda(a.valor_novo) %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,46 @@
+<%- include('partials/head') %>
+<main id="conteudo" class="limite pagina">
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Meu perfil</h1>
+      <p class="texto-secundario"><%= usuario.nome %> · <%= usuario.email %></p>
+    </div>
+  </div>
+  <%- include('partials/mensagens') %>
+
+  <div class="grade-dupla">
+    <section class="cartao">
+      <h2>Alterar senha</h2>
+      <form class="formulario" action="/perfil/senha" method="post">
+        <%- include('partials/csrf') %>
+        <div class="campo">
+          <label for="senhaAtual">Senha atual</label>
+          <input id="senhaAtual" name="senhaAtual" type="password" autocomplete="current-password" maxlength="72" required>
+        </div>
+        <div class="campo">
+          <label for="novaSenha">Nova senha</label>
+          <input id="novaSenha" name="novaSenha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        </div>
+        <div class="campo">
+          <label for="confirmacaoSenha">Confirme a nova senha</label>
+          <input id="confirmacaoSenha" name="confirmacaoSenha" type="password" autocomplete="new-password" maxlength="72" required>
+        </div>
+        <button class="botao botao-primario" type="submit">Alterar senha</button>
+      </form>
+    </section>
+
+    <section class="cartao cartao-perigo">
+      <h2>Excluir minha conta</h2>
+      <p>Apaga definitivamente sua conta e todos os seus lançamentos, contas, categorias e orçamentos (direito de exclusão previsto na LGPD). Exporte seus dados em <a href="/relatorios">Relatórios</a> antes, se quiser guardar.</p>
+      <form class="formulario" action="/perfil/excluir" method="post" data-confirmar="Tem certeza? Esta ação não pode ser desfeita.">
+        <%- include('partials/csrf') %>
+        <div class="campo">
+          <label for="senhaExclusao">Confirme com sua senha</label>
+          <input id="senhaExclusao" name="senha" type="password" autocomplete="current-password" maxlength="72" required>
+        </div>
+        <button class="botao botao-perigo" type="submit">Excluir conta</button>
+      </form>
+    </section>
+  </div>
+</main>
+<%- include('partials/footer') %>

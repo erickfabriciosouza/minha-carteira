@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<main id="conteudo" class="limite pagina pagina-estreita">
+  <section class="cartao">
+    <h1>Criar conta</h1>
+    <%- include('partials/mensagens') %>
+    <form class="formulario" action="/cadastro" method="post">
+      <%- include('partials/csrf') %>
+      <div class="campo">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" value="<%= dados.nome || '' %>" autocomplete="name" minlength="2" maxlength="80" required>
+      </div>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" value="<%= dados.email || '' %>" autocomplete="email" maxlength="120" required>
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="dica-senha">
+        <small id="dica-senha">Mínimo de 8 caracteres, com letras e números.</small>
+      </div>
+      <div class="campo">
+        <label for="confirmacaoSenha">Confirme a senha</label>
+        <input id="confirmacaoSenha" name="confirmacaoSenha" type="password" autocomplete="new-password" maxlength="72" required>
+      </div>
+      <button class="botao botao-primario" type="submit">Criar conta</button>
+    </form>
+    <p class="texto-secundario">Já tem conta? <a href="/login">Entrar</a>.</p>
+  </section>
+</main>
+<%- include('partials/footer') %>
